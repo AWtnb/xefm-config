@@ -12,8 +12,24 @@ def smart_enter(ctx) -> None:
 
     sels = ctx.pane.selected()
     if sels and all(s.is_file for s in sels):
-        ctx.invoke("open_items_with_os")
-        return
+
+        def _open(ok: bool) -> None:
+            if ok:
+                ctx.invoke("open_items_with_os")
+
+        if 3 < len(sels):
+            ctx.confirm(f"Open {len(sels)} items with associated app?", on_result=_open)
+            return
+
+        sel_exts = {s.suffix for s in sels}
+        if 1 < len(sel_exts):
+            ctx.confirm(
+                f"Open several type items ({', '.join(sel_exts)}) with associated app?",
+                on_result=_open,
+            )
+            return
+
+        _open(True)
 
     focus_path = ctx.pane.focused.path
     ext = focus_path.suffix.lower()
