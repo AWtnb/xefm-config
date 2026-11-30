@@ -49,7 +49,7 @@ class Config:
     FILE_OP_WORKERS_LOCAL = 4
     FILE_OP_WORKERS_S3 = 8
 
-    DRIVE_LOCATIONS = None
+    DRIVE_LOCATIONS = []  # noqa: RUF012
     NETWORK_SERVERS = []  # noqa: RUF012
 
     MAX_LOG_MESSAGES = 1000
