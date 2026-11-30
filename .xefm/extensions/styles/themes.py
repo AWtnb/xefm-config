@@ -1,4 +1,3 @@
-# https://github.com/crftwr/xefm/blob/main/doc/COLOR_SCHEMES_FEATURE.ja.md
 # https://github.com/crftwr/xefm/blob/main/doc/COLOR_SCHEMES_FEATURE.md
 
 
