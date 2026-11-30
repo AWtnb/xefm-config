@@ -16,7 +16,6 @@ from . import (
 )
 from ._utils import IMAGE_FILE_PATTERNS
 
-# https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.ja.md
 # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
 _ACTIONS = {
     "compose_nfd_names": nfd_renamer.compose_nfd_names,
@@ -60,9 +59,6 @@ _ACTIONS = {
     "write_dir_tree": tree.write_dir_tree,
 }
 
-# https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.ja.md
-# https://github.com/crftwr/xefm/blob/main/doc/KEY_BINDINGS_FEATURE.ja.md
-# https://github.com/crftwr/xefm/blob/main/doc/KEYMAP_PRESETS_FEATURE.ja.md
 # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
 # https://github.com/crftwr/xefm/blob/main/doc/KEY_BINDINGS_FEATURE.md
 # https://github.com/crftwr/xefm/blob/main/doc/KEYMAP_PRESETS_FEATURE.md
@@ -263,7 +259,6 @@ def close_quick_view(ctx, _) -> None:
         ctx._app._close_quick_view()
 
 
-# https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.ja.md
 # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
 _EVENT_HOOKS = {
     "startup": [reset_layout],
@@ -271,9 +266,7 @@ _EVENT_HOOKS = {
     "quit": [backup_favorites],
 }
 
-# https://github.com/crftwr/xefm/blob/main/doc/FILE_ASSOCIATIONS_FEATURE.ja.md
 # https://github.com/crftwr/xefm/blob/main/doc/FILE_ASSOCIATIONS_FEATURE.md
-# https://github.com/crftwr/xefm/blob/main/doc/OPEN_WITH_FEATURE.ja.md
 # https://github.com/crftwr/xefm/blob/main/doc/OPEN_WITH_FEATURE.md
 _FILE_ASSOCIATIONS = [
     {

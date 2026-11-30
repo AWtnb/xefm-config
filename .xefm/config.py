@@ -13,24 +13,27 @@ from xefm.external_programs import (  # ty: ignore[unresolved-import]
 
 
 class Config:
-    # https://github.com/crftwr/xefm/blob/main/doc/CONFIGURATION_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/CONFIGURATION_FEATURE.md
     UI_FONT_NAME = "HackGen" if sys.platform == "win32" else None
     MONO_FONT_NAME = "HackGen" if sys.platform == "win32" else None
     FONT_SIZE = 16
 
+    LANGUAGE = "en"
     SHOW_HIDDEN_FILES = True
     DEFAULT_LEFT_PANE_RATIO = 0.5
     DEFAULT_LOG_HEIGHT_RATIO = 0.25
     DATE_FORMAT = "full"
 
+    # https://github.com/crftwr/xefm/blob/main/doc/NEW_FROM_TEMPLATE_FEATURE.md
+    TEMPLATE_VARIABLES = {}  # noqa: RUF012
+
+    RESTORE_SESSIONS = False
+
     THEMES, DEFAULT_LAYOUT, ATTRIBUTES, LAYOUTS, LAYOUT_EXTRAS = styles.setup()
 
-    # https://github.com/crftwr/xefm/blob/main/doc/TRASH_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/TRASH_FEATURE.md
     DELETE_TO_TRASH = True
 
-    # https://github.com/crftwr/xefm/blob/main/doc/FILE_OPERATIONS_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/FILE_OPERATIONS_FEATURE.md
     CONFIRM_TRASH = True
     CONFIRM_DELETE = True
@@ -41,7 +44,6 @@ class Config:
     CONFIRM_EXTRACT_ARCHIVE = True
     CONFIRM_ARCHIVE_CREATE = True
 
-    # https://github.com/crftwr/xefm/blob/main/doc/FILE_OPERATIONS_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/FILE_OPERATIONS_FEATURE.md
     TRANSFER_CONCURRENCY = "auto"
     FILE_OP_WORKERS_LOCAL = 4
@@ -59,21 +61,17 @@ class Config:
     SEPARATE_EXTENSIONS = True
     MAX_EXTENSION_LENGTH = 5
 
-    # https://github.com/crftwr/xefm/blob/main/doc/MIGEMO_SEARCH_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/MIGEMO_SEARCH_FEATURE.md
     MIGEMO_SEARCH = False
     MIGEMO_MIN_LENGTH = 3
     MIGEMO_ROMAJI_TABLE = "default"
 
-    # https://github.com/crftwr/xefm/blob/main/doc/TEXT_EDITOR_FEATURE.ja.md
-    # https://github.com/crftwr/xefm/blob/main/doc/TEXT_ENCODING_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/TEXT_EDITOR_FEATURE.md
     # https://github.com/crftwr/xefm/blob/main/doc/TEXT_ENCODING_FEATURE.md
     TEXT_EDITOR = "vim"
     TEXT_ENCODINGS = ["utf-8", "cp932", "euc-jp", "iso-2022-jp", "latin-1"]  # noqa: RUF012
     TEXT_DIFF = ["code", "--diff"] if is_desktop_mode() else "vimdiff"
 
-    # https://github.com/crftwr/xefm/blob/main/doc/TERMINAL_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/TERMINAL_FEATURE.md
     SUBSHELL = None
     TERMINAL_CTRL_CLIPBOARD = True
@@ -89,14 +87,12 @@ class Config:
     ARCHIVE_CACHE_MAX_OPEN = 5
     ARCHIVE_CACHE_TTL = 300
 
-    # https://github.com/crftwr/xefm/blob/main/doc/FILE_MONITORING_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/FILE_MONITORING_FEATURE.md
     FILE_MONITORING_ENABLED = True
     FILE_MONITORING_COALESCE_DELAY_MS = 200
     FILE_MONITORING_MAX_RELOADS_PER_SECOND = 5
     FILE_MONITORING_FALLBACK_POLL_INTERVAL_S = 5
 
-    # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
     FAVORITES = [  # noqa: RUF012
         {"name": "Desktop", "path": Path.home() / "Desktop"},
@@ -104,7 +100,6 @@ class Config:
         {"name": "AppData", "path": Path.home() / "AppData"},
     ]
 
-    # https://github.com/crftwr/xefm/blob/main/doc/EXTERNAL_PROGRAMS_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/EXTERNAL_PROGRAMS_FEATURE.md
     PROGRAMS = [  # noqa: RUF012
         {"name": "Open in VSCode", "command": [xefm_python, xefm_tool("vscode.py")]},
@@ -128,8 +123,6 @@ class Config:
             ext.lower(),
         )
 
-    # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.ja.md
-    # https://github.com/crftwr/xefm/blob/main/doc/SORT_DIALOG_FEATURE.ja.md
     # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
     # https://github.com/crftwr/xefm/blob/main/doc/SORT_DIALOG_FEATURE.md
     SORT_KEYS = {  # noqa: RUF012

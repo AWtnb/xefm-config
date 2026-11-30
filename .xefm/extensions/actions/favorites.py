@@ -1,5 +1,5 @@
 """
-https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.ja.md
+https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
 """
 
 import shutil
