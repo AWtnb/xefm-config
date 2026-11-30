@@ -4,7 +4,6 @@ from typing import NamedTuple
 
 from xefm import (  # ty: ignore[unresolved-import]
     favorites,
-    name_key,
 )
 
 
@@ -15,19 +14,19 @@ class SortScore(NamedTuple):
 
 def _make_scorer(file_info) -> Callable[[int, str], SortScore | None]:
     """
-    Create a function that returns (date_str, comparison name, index) from file_info.
-    Items without date information return None.
+    Create a function that returns `SortScore` from file_info.
+    Directories named `.git` or items without date information return None.
     """
 
     def _score(i, item) -> SortScore | None:
+        if item.name == ".git":
+            return None
         meta = file_info.get(str(item))
         if not meta:
             return None
         date_str = meta.get("date_str")
         if not date_str:
             return None
-        name = meta.get("cmp_name") or name_key.compare_name(item)
-        name_key.nfc(name)
         return SortScore(date_str, i)
 
     return _score
