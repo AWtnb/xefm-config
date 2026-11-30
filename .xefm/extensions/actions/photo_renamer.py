@@ -7,29 +7,26 @@ from PIL.ExifTags import TAGS  # ty: ignore[unresolved-import]
 
 from ._utils import pad2
 
-_PREVIEW_EDGE_COUNT = 4
 
+def _rename_targets(ctx, targets, mapping: dict[Path, str]) -> None:
+    plan = [(ent, mapping[ent.path]) for ent in targets]
 
-def _as_preview_message(mapping: dict[Path, str]) -> str:
-    count = len(mapping)
-    assert 0 < count
+    def _done(c, outcome) -> None:
+        if outcome.ok:
+            for ent, result in zip(targets, outcome.value):
+                if result.status == "done":
+                    c.message(f"Renamed: {ent.name}")
+                    c.message(f"    ===> {mapping[ent.path]}")
+                else:
+                    details = "; ".join(map(str, result.errors)) or result.status
+                    c.message(f"{ent.name}: {details}")
+        elif outcome.status == "cancelled":
+            c.message("Rename cancelled.")
+        else:
+            c.message(f"Rename failed: {outcome.error}")
+        c.pane.refresh()
 
-    width = len(str(count))
-    total = str(count).rjust(width)
-    arrow = "=" * (width * 3) + "> "
-
-    def _format(i: int, p: Path, n: str) -> str:
-        return f"{str(i).rjust(width)}/{total}: {p.name}\n{arrow}{n}"
-
-    entries = [_format(i, p, n) for i, (p, n) in enumerate(mapping.items(), start=1)]
-    header = f"Rename {count} item{'' if count == 1 else 's'}?"
-
-    if count <= _PREVIEW_EDGE_COUNT * 2:
-        return "\n".join([header, *entries])
-
-    head = entries[:_PREVIEW_EDGE_COUNT]
-    tail = entries[-_PREVIEW_EDGE_COUNT:]
-    return "\n".join([header, *head, "︙", *tail])
+    ctx.rename(plan, on_done=_done)
 
 
 REG_LR_PHOTO = re.compile(
@@ -60,24 +57,7 @@ def rename_lightroom_photo(ctx) -> None:
 
     mapping = {ent.path: _get_new_name(ent.path) for ent in targets}
 
-    def _rename(ok: bool) -> None:
-        if not ok:
-            return
-        existing = {e.path.name for e in ctx.pane.entries}
-        for ent in targets:
-            new_name = mapping[ent.path]
-            if new_name in existing:
-                ctx.message(f"{ent.name}: name already exists")
-                continue
-            try:
-                ent.path.rename(ent.path.with_name(new_name))
-                ctx.message(f"Renamed: {ent.name}")
-                ctx.message(f"    ===> {new_name}")
-            except Exception as e:  # noqa: BLE001
-                ctx.message(f"{ent.name}: {e}")
-        ctx.pane.refresh()
-
-    ctx.confirm(_as_preview_message(mapping), on_result=_rename)
+    _rename_targets(ctx, targets, mapping)
 
 
 _TZ_JST = datetime.timezone(datetime.timedelta(hours=9))
@@ -158,21 +138,4 @@ def rename_photo_by_exif_timestamp(ctx) -> None:
         new_name = f"{prefix}_{ent.path.name}"
         mapping[ent.path] = new_name
 
-    def _rename(ok: bool) -> None:
-        if not ok:
-            return
-        existing = {e.path.name for e in ctx.pane.entries}
-        for ent in targets:
-            new_name = mapping[ent.path]
-            if new_name in existing:
-                ctx.message(f"{ent.name}: name already exists")
-                continue
-            try:
-                ent.path.rename(ent.path.with_name(new_name))
-                ctx.message(f"Renamed: {ent.name}")
-                ctx.message(f"    ===> {new_name}")
-            except Exception as e:  # noqa: BLE001
-                ctx.message(f"{ent.name}: {e}")
-        ctx.pane.refresh()
-
-    ctx.confirm(_as_preview_message(mapping), on_result=_rename)
+    _rename_targets(ctx, targets, mapping)
