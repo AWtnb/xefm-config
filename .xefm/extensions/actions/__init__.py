@@ -165,6 +165,7 @@ _KEY_BINDINGS = {
     "open_list_from_command": ["Ctrl-O C"],
     "open_list_from_clipboard": [],
     "open_item": [],
+    "open_with": ["Ctrl-O W"],
     "open_with_smoothcsv": [","],
     "open_parent_to_other": ["Shift-U"],
     "open_parent_to_new_tab": ["T U"],
