@@ -4,6 +4,7 @@ from pathlib import Path
 from xefm import favorites as xefm_favorites  # ty: ignore[unresolved-import]
 
 from . import (
+    archive,
     clipboard,
     cursor_jumper,
     favorites,
@@ -23,6 +24,7 @@ _ACTIONS = {
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
     "edit_config": {"func": misc.launch_config_repo, "override": True},
+    "extract_archive": {"func": archive.extract_archive, "override": True},
     "focus_newest_item": cursor_jumper.focus_newest_item,
     "focus_older_item": cursor_jumper.focus_older_item,
     "fuzzy_favorites": favorites.fuzzy_favorites,
