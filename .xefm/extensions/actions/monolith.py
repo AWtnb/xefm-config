@@ -73,6 +73,7 @@ def _archive_urls(urls: list[str], root: Path, executable: str, job):
                     [executable, "--no-video", "--quiet", url],
                     stdout=output,
                     stderr=subprocess.PIPE,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
                     check=False,
                 )
                 if result.returncode:
@@ -151,27 +152,41 @@ def archive_urls(ctx, editor: str | list[str]) -> None:
     if destination is None:
         return
 
-    with tempfile.TemporaryDirectory(prefix="xefm-monolith-") as temp_dir:
-        url_file = Path(temp_dir) / "urls.txt"
-        url_file.write_text("", encoding="utf-8")
-        command = [editor] if isinstance(editor, str) else editor
-        ctx.run_program(
-            [*command, str(url_file)],
-            terminal=True,
-            cwd=str(destination),
-        )
+    temp_dir = tempfile.TemporaryDirectory(prefix="xefm-monolith-")
+    url_file = Path(temp_dir.name) / "urls.txt"
+    url_file.write_text("", encoding="utf-8")
+    command = [editor] if isinstance(editor, str) else editor
+
+    def _on_editor_done(c, code: int | None) -> None:
         try:
-            urls = url_file.read_text(encoding="utf-8-sig").splitlines()
-        except FileNotFoundError:
-            ctx.message("URL list was not saved by the editor.")
-            return
+            if code not in (None, 0):
+                c.message(f"Editor exited with code {code}; archiving cancelled.")
+                return
 
-    urls = [url.strip() for url in urls if url.strip()]
-    if not urls:
-        ctx.message("No URLs to archive.")
-        return
+            try:
+                urls = url_file.read_text(encoding="utf-8-sig").splitlines()
+            except (OSError, UnicodeError) as error:
+                c.message(f"Could not read URL list: {error}")
+                return
 
-    def _work(job):
-        return _archive_urls(urls, destination, executable, job)
+            urls = [url.strip() for url in urls if url.strip()]
+            if not urls:
+                c.message("No URLs to archive.")
+                return
 
-    ctx.run_task("Archive URLs with monolith", _work, on_done=_finish_archive)
+            def _work(job):
+                return _archive_urls(urls, destination, executable, job)
+
+            c.run_task("Archive URLs with monolith", _work, on_done=_finish_archive)
+        finally:
+            temp_dir.cleanup()
+
+    try:
+        ctx.start_terminal_session(
+            [*command, str(url_file)],
+            cwd=str(destination),
+            on_done=_on_editor_done,
+        )
+    except Exception:
+        temp_dir.cleanup()
+        raise

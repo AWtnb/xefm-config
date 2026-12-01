@@ -103,23 +103,40 @@ def _write_context(ctx, root: Path, rel_paths: list[str]) -> str | None:
 def _summarize(ctx, editor: str | list[str]) -> None:
     root = get_git_root(str(ctx.pane.path))
     rel_paths = tree_info_of(ctx, root)
-    with tempfile.TemporaryDirectory(prefix="xefm-summarize-") as temp_dir:
-        tree_path = Path(temp_dir) / f"{root.name}.tree.txt"
-        tree_path.write_text("\n".join(rel_paths), encoding="utf-8")
-        command = [editor] if isinstance(editor, str) else editor
-        ctx.run_program(
+    temp_dir = tempfile.TemporaryDirectory(prefix="xefm-summarize-")
+    tree_path = Path(temp_dir.name) / f"{root.name}.tree.txt"
+    tree_path.write_text("\n".join(rel_paths), encoding="utf-8")
+    command = [editor] if isinstance(editor, str) else editor
+
+    def _on_editor_done(c, code: int | None) -> None:
+        try:
+            if code not in (None, 0):
+                c.message(f"Editor exited with code {code}; summary cancelled.")
+                return
+
+            try:
+                edited_paths = tree_path.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeError) as error:
+                c.message(f"Could not read edited tree: {error}")
+                return
+
+            out_name = _write_context(c, root, edited_paths)
+            if out_name is None:
+                c.message("No files to summarize.")
+                return
+            c.other.cd(c.other.path, out_name)
+        finally:
+            temp_dir.cleanup()
+
+    try:
+        ctx.start_terminal_session(
             [*command, str(tree_path)],
-            terminal=True,
             cwd=str(root),
+            on_done=_on_editor_done,
         )
-        rel_paths = tree_path.read_text(encoding="utf-8").splitlines()
-
-    out_name = _write_context(ctx, root, rel_paths)
-    if out_name is None:
-        ctx.message("No files to summarize.")
-        return
-
-    ctx.other.cd(ctx.other.path, out_name)
+    except Exception:
+        temp_dir.cleanup()
+        raise
 
 
 def _summarize_from_src(ctx, src_path: Path) -> None:
