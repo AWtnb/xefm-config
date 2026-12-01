@@ -37,11 +37,13 @@ def smart_enter(ctx) -> None:
         ctx.invoke("open_item")
         return
 
-    if ext in [".pdf", ".tbx", ".cmx", ".pptx"]:
+    if ext in [".pdf", ".tbx", ".cmx", ".pptx", ".mp3", ".mp4"] or is_image_file(
+        focus_path.name
+    ):
         ctx.invoke("open_with_os")
         return
 
-    if ext in [".docx", ".xlsx"] or is_image_file(focus_path.name):
+    if ext in [".docx", ".xlsx"]:
         ctx.invoke("view_file")
         return
 

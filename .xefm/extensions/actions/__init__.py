@@ -306,9 +306,8 @@ _FILE_ASSOCIATIONS = [
         ],
     },
     {
-        "pattern": IMAGE_FILE_PATTERNS,
+        "pattern": IMAGE_FILE_PATTERNS + ["*.mp4"],
         "edit": None,
-        "view": ["qimgv"],  # https://github.com/easymodo/qimgv
     },
     {
         "pattern": ["*.md"],
