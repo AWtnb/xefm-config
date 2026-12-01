@@ -111,15 +111,15 @@ def _monolith_executable(ctx) -> str | None:
     return executable
 
 
-def _other_pane_directory(ctx) -> Path | None:
-    destination_text = str(ctx.other.path)
+def _validate_pane_directory(ctx) -> Path | None:
+    destination_text = str(ctx.pane.path)
     if "://" in destination_text:
-        ctx.message("The other pane must show a local folder.")
+        ctx.message("The pane must show a local folder.")
         return None
 
     destination = Path(destination_text)
     if not destination.is_dir():
-        ctx.message(f"The other pane folder does not exist: '{destination}'.")
+        ctx.message(f"The pane folder does not exist: '{destination}'.")
         return None
     return destination
 
@@ -134,7 +134,7 @@ def _finish_archive(ctx, outcome) -> None:
 
     saved, skipped, errors = outcome.value
     if saved:
-        ctx.other.refresh()
+        ctx.pane.refresh()
     for error in errors:
         ctx.message(f"Monolith failed: {error}")
     ctx.message(
@@ -148,7 +148,7 @@ def archive_urls(ctx, editor: str | list[str]) -> None:
     if executable is None:
         return
 
-    destination = _other_pane_directory(ctx)
+    destination = _validate_pane_directory(ctx)
     if destination is None:
         return
 
