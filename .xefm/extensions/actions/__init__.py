@@ -294,6 +294,10 @@ _FILE_ASSOCIATIONS = [
                 "name": "Notepad",
                 "command": ["C:/Windows/System32/notepad.exe"],
             },
+            {
+                "name": "VSCode (New window)",
+                "command": ["code", "-n"],
+            },
         ],
     },
     {
