@@ -21,7 +21,6 @@ from ._utils import IMAGE_FILE_PATTERNS
 # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
 _ACTIONS = {
     "compose_nfd_names": nfd_renamer.compose_nfd_names,
-    "conc_pdf": misc.conc_pdf,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
     "edit_config": {"func": misc.launch_config_repo, "override": True},
