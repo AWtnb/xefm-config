@@ -131,7 +131,7 @@ def read_link_dummy(_, entries) -> list:
     values = []
     for entry in entries:
         path = Path(entry.path)
-        if path.is_symlink() or _is_junction(path):
+        if path.is_symlink() or _is_junction(path) or entry.is_link:
             values.append(LINK_SYMBOL)
         else:
             values.append(None)
