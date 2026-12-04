@@ -27,6 +27,33 @@ def smart_mkdir(ctx) -> None:
     ctx.input("Directory name", default=today, on_accept=_mkdir)
 
 
+def move_files_to(ctx) -> None:
+    pane = ctx.pane
+    items = pane.selected()
+    if not items:
+        ctx.message("Select at least one item to move.")
+        return
+
+    base = Path(str(pane.path))
+
+    def _move(name: str) -> None:
+        name = name.strip()
+        if not name or name in {".", ".."} or any(char in name for char in "/\\"):
+            ctx.message("Enter a valid subdirectory name.")
+            return
+
+        destination = base / name
+        try:
+            destination.mkdir(exist_ok=True)
+        except OSError as error:
+            ctx.message(f"Could not create destination folder: {error}")
+            return
+
+        ctx.move(items, destination)
+
+    ctx.input("Destination folder name", on_accept=_move)
+
+
 def lazygit(ctx) -> None:
     lazygit_path = shutil.which("lazygit")
     if lazygit_path is None:
