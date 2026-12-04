@@ -11,7 +11,13 @@ def smart_enter(ctx) -> None:
         return
 
     sels = ctx.pane.selected()
-    if sels and all(s.is_file for s in sels):
+    focus_item = ctx.pane.focused
+
+    if sels:
+        if any(not s.is_file for s in sels):
+            return
+        if focus_item.name not in (s.name for s in sels):
+            return
 
         def _open(ok: bool) -> None:
             if ok:
@@ -32,7 +38,7 @@ def smart_enter(ctx) -> None:
         _open(True)
         return
 
-    focus_path = ctx.pane.focused.path
+    focus_path = focus_item.path
     ext = focus_path.suffix.lower()
     if focus_path.is_dir() or ext == ".zip":
         ctx.invoke("open_item")
