@@ -165,7 +165,7 @@ _KEY_BINDINGS = {
     "open_desktop_both": ["0 SPACE"],
     "open_desktop_to_other": ["0 O"],
     "open_desktop_to_new_tab": ["T 0"],
-    "open_in_new_tab": ["T ENTER"],
+    "open_in_new_tab": ["T ENTER", "T SPACE"],
     "open_in_vscode": ["Shift-V"],
     "open_list_from_command": ["Ctrl-O C"],
     "open_list_from_clipboard": [],
