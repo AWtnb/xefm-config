@@ -30,6 +30,7 @@ def smart_enter(ctx) -> None:
             return
 
         _open(True)
+        return
 
     focus_path = ctx.pane.focused.path
     ext = focus_path.suffix.lower()
