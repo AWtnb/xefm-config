@@ -91,6 +91,40 @@ class FavoriteLine(NamedTuple):
         return self.render(colored=True)
 
 
+def remove_favorites(ctx) -> None:
+    """Remove selected items from favorites."""
+    selected = ctx.pane.selected()
+    if not selected:
+        ctx.message("Select items to remove from favorites.")
+        return
+
+    removed = 0
+    configured = 0
+    not_favorite = 0
+    failed = 0
+    for item in selected:
+        favorite = favorites.find_favorite(str(item.path))
+        if favorite is None:
+            not_favorite += 1
+        elif not favorite.removable:
+            configured += 1
+        elif favorites.remove_favorite(favorite):
+            removed += 1
+        else:
+            failed += 1
+
+    messages = []
+    if removed:
+        messages.append(f"Removed {removed} favorite(s).")
+    if configured:
+        messages.append(f"{configured} configured favorite(s) cannot be removed.")
+    if not_favorite:
+        messages.append(f"{not_favorite} selected item(s) are not favorites.")
+    if failed:
+        messages.append(f"Could not save removal of {failed} favorite(s).")
+    ctx.message(" ".join(messages))
+
+
 def fuzzy_favorites(ctx) -> None:
     fzf_cmd = shutil.which("fzf")
     if fzf_cmd is None:

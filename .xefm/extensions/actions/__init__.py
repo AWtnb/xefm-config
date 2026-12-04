@@ -51,6 +51,7 @@ _ACTIONS = {
     "quick_copy": misc.quick_copy,
     "quick_move": misc.quick_move,
     "recycle_bin": misc.launch_recycle_bin,
+    "remove_favorites": favorites.remove_favorites,
     "rename_photo_by_exif_timestamp": photo_renamer.rename_photo_by_exif_timestamp,
     "rename_rightloom_photo": photo_renamer.rename_lightroom_photo,
     "save_image_on_clipboard": clipboard.save_image_on_clipboard,
