@@ -11,7 +11,6 @@ from . import (
     favorites,
     item_selector,
     misc,
-    monolith,
     navi,
     nfd_renamer,
     photo_renamer,
@@ -345,12 +344,7 @@ def setup(text_editor: str | list[str]) -> tuple[dict | list, ...]:
         """
         tree.summarize(ctx, text_editor)
 
-    def _archive_urls(ctx) -> None:
-        """Edit URLs and archive them with monolith."""
-        monolith.archive_urls(ctx, text_editor)
-
     actions = _ACTIONS | {
-        "monolith_archive_urls": _archive_urls,
         "summarize": _summarize,
     }
     return (actions, _EVENT_HOOKS, _KEY_BINDINGS, _FILE_ASSOCIATIONS)
