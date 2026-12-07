@@ -153,7 +153,7 @@ _KEY_BINDINGS = {
     "isearch": ["F"],
     "jobs": [],
     "jump_down": ["Alt-J", "Ctrl-Down"],
-    "jump_to_path": ["Ctrl-O J", "Shift-J"],
+    "jump_to_path": ["Ctrl-O J"],
     "jump_up": ["Alt-K", "Ctrl-Up"],
     "menu": ["ALT"],
     "move_files": [],
