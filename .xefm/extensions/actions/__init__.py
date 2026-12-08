@@ -174,7 +174,7 @@ _KEY_BINDINGS = {
     "open_with_smoothcsv": [","],
     "open_parent_to_other": ["Shift-U"],
     "open_parent_to_new_tab": ["T U"],
-    "open_with_os": ["Ctrl-ENTER", "Ctrl-J"],
+    "open_with_os": ["Ctrl-ENTER", "Ctrl-O ENTER", "Ctrl-J"],
     "open_to_other": ["Ctrl-O O"],
     "page_down": ["PAGE_DOWN"],
     "page_up": ["PAGE_UP"],
