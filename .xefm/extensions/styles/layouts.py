@@ -39,7 +39,8 @@ LAYOUTS = {
         "label": "Short",
         "columns": [
             "name",
-            {"attr": "mtime", "format": "recent", "priority": 1},
+            {"attr": "size", "priority": 1},
+            {"attr": "mtime", "format": "recent", "priority": 2},
         ],
     },
     "default": {
