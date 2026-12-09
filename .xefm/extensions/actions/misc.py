@@ -38,20 +38,27 @@ def move_files_to(ctx) -> None:
 
     def _move(name: str) -> None:
         name = name.strip()
-        if not name or name in {".", ".."} or any(char in name for char in "/\\"):
-            ctx.message("Enter a valid subdirectory name.")
+        if not name or name in {".", ".."}:
+            ctx.message("Enter a valid destination folder.")
             return
 
-        destination = base / name
-        try:
-            destination.mkdir(exist_ok=True)
-        except OSError as error:
-            ctx.message(f"Could not create destination folder: {error}")
+        path = Path(name).expanduser()
+        is_subdirectory_name = not path.is_absolute() and path.parent == Path(".")
+        destination = path if path.is_absolute() else base / path
+
+        if is_subdirectory_name:
+            try:
+                destination.mkdir(exist_ok=True)
+            except OSError as error:
+                ctx.message(f"Could not create destination folder: {error}")
+                return
+        elif not destination.is_dir():
+            ctx.message(f"Destination folder does not exist: {destination}")
             return
 
         ctx.move(items, destination)
 
-    ctx.input("Destination folder name", on_accept=_move)
+    ctx.input("Destination folder path", on_accept=_move, complete="directory")
 
 
 def lazygit(ctx) -> None:
