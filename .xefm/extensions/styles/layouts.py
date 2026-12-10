@@ -31,10 +31,6 @@ def smart_mtime(_, entry):
 
 
 LAYOUTS = {
-    "minimal": {
-        "label": "Minimal",
-        "columns": ["name"],
-    },
     "short": {
         "label": "Short",
         "columns": [
@@ -42,6 +38,10 @@ LAYOUTS = {
             {"attr": "size", "priority": 1},
             {"attr": "mtime", "format": "recent", "priority": 2},
         ],
+    },
+    "minimal": {
+        "label": "Minimal",
+        "columns": ["name"],
     },
     "default": {
         "label": "Default",
