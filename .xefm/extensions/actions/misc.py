@@ -5,6 +5,7 @@ import subprocess
 import webbrowser
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ._utils import get_selected_or_focused
 from .item_selector import select_under_cursor
@@ -25,6 +26,44 @@ def smart_mkdir(ctx) -> None:
         pane.cd(base, focus_name=name)
 
     ctx.input("Directory name", default=today, on_accept=_mkdir)
+
+
+def create_internet_shortcut(ctx) -> None:
+    pane = ctx.pane
+    base = Path(str(pane.path))
+
+    def _create(url: str) -> None:
+        url = url.strip()
+        parsed = urlsplit(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            ctx.message("Enter a valid HTTP or HTTPS URL.")
+            return
+
+        name = parsed.hostname or "internet"
+        name = "".join(
+            "_" if character in '<>:"/\\|?*' or ord(character) < 32 else character
+            for character in name
+        ).strip().rstrip(".")
+        if not name:
+            name = "internet"
+
+        shortcut = base / f"{name}.url"
+        if shortcut.exists():
+            ctx.message(f"Path already exists: '{shortcut.name}'")
+            return
+
+        try:
+            shortcut.write_text(
+                f"[InternetShortcut]\nURL={url}\n",
+                encoding="utf-8",
+            )
+        except OSError as error:
+            ctx.message(f"Could not create internet shortcut: {error}")
+            return
+
+        ctx.message(f"Created '{shortcut.name}'")
+
+    ctx.input("URL", default="https://", on_accept=_create)
 
 
 def move_files_to(ctx) -> None:
