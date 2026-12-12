@@ -100,6 +100,89 @@ def _write_context(ctx, root: Path, rel_paths: list[str]) -> str | None:
     return out_name
 
 
+def _create_items(ctx, root: Path, rel_paths: list[str]) -> list[str]:
+    """Create files and directories described by relative path lines."""
+    root_path = root.resolve()
+    created: list[str] = []
+
+    for raw_rel in rel_paths:
+        rel = raw_rel.strip().replace("\\", "/")
+        if not rel:
+            continue
+
+        candidate = Path(rel)
+        if candidate.is_absolute():
+            ctx.message(f"Skipping absolute path: {rel}")
+            continue
+
+        path = (root_path / candidate).resolve()
+        try:
+            path.relative_to(root_path)
+        except ValueError:
+            ctx.message(f"Skipping path outside active pane: {rel}")
+            continue
+
+        try:
+            if candidate.suffix:
+                if path.exists() and path.is_dir():
+                    ctx.message(f"Cannot create file where directory exists: {rel}")
+                    continue
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if not path.exists():
+                    path.touch()
+                    created.append(rel)
+                continue
+
+            if path.exists() and path.is_file():
+                ctx.message(f"Cannot create directory where file exists: {rel}")
+                continue
+            path.mkdir(parents=True, exist_ok=True)
+            if rel not in created:
+                created.append(rel)
+        except OSError as exc:
+            ctx.message(f"Could not create {rel}: {exc}")
+
+    return created
+
+
+def create_items(ctx, editor: str | list[str]) -> None:
+    """Create files and directories by editing one path per line."""
+    root = Path(ctx.pane.path)
+    temp_dir = tempfile.TemporaryDirectory(prefix="xefm-create-items-")
+    src_path = Path(temp_dir.name) / "create-items.txt"
+    src_path.write_text("", encoding="utf-8")
+    command = [editor] if isinstance(editor, str) else editor
+
+    def _on_editor_done(c, code: int | None) -> None:
+        try:
+            if code not in (None, 0):
+                c.message(f"Editor exited with code {code}; item creation cancelled.")
+                return
+
+            try:
+                rel_paths = src_path.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeError) as exc:
+                c.message(f"Could not read item list: {exc}")
+                return
+
+            created = _create_items(c, root, rel_paths)
+            if created:
+                c.message(f"Created {len(created)} item(s).")
+                c.invoke("reread")
+        finally:
+            temp_dir.cleanup()
+
+    try:
+        ctx.start_terminal_session(
+            [*command, str(src_path)],
+            cwd=str(root),
+            on_done=_on_editor_done,
+        )
+    except Exception:
+        temp_dir.cleanup()
+        raise
+
+
 def _summarize(ctx, editor: str | list[str]) -> None:
     root = get_git_root(str(ctx.pane.path))
     rel_paths = tree_info_of(ctx, root)

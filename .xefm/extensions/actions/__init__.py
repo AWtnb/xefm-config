@@ -345,7 +345,14 @@ def setup(text_editor: str | list[str]) -> tuple[dict | list, ...]:
         """
         tree.summarize(ctx, text_editor)
 
+    def _create_items(ctx) -> None:
+        """
+        create files and directories from an editor
+        """
+        tree.create_items(ctx, text_editor)
+
     actions = _ACTIONS | {
+        "create_items": _create_items,
         "summarize": _summarize,
     }
     return (actions, _EVENT_HOOKS, _KEY_BINDINGS, _FILE_ASSOCIATIONS)
