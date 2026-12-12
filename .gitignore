@@ -10,3 +10,4 @@ __pycache__
 .xefm/scans
 .xefm/shader-cache
 site-packages
+AGENTS.md
