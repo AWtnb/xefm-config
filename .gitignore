@@ -4,6 +4,7 @@ __pycache__
 *.db-wal
 .venv
 .xefm/extensions.toml
+.xefm/cache
 .xefm/extensions/*
 !.xefm/extensions/actions/
 !.xefm/extensions/styles/
