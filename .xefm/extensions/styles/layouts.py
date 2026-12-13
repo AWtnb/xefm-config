@@ -156,11 +156,11 @@ def read_favorites(_, entries) -> list:
 EMPTY_SYMBOL = "\u2205"
 
 
-def read_dirs(_, entries) -> list:
+def read_member(_, entries) -> list:
     values = []
     for entry in entries:
         if not entry.is_dir:
-            values.append(None)
+            values.append(None if entry.size else EMPTY_SYMBOL)
             continue
         try:
             values.append(None if any(Path(entry.path).iterdir()) else EMPTY_SYMBOL)
@@ -194,10 +194,10 @@ ATTRIBUTES = {
         "read": read_favorites,
         "where": ["local", "archive", "ssh", "s3"],
     },
-    "empty_dir": {
-        "label": "Empty directories",
+    "empty_item": {
+        "label": "Empty directory or blank file",
         "type": "text",
-        "read": read_dirs,
+        "read": read_member,
         "where": ["local", "archive", "ssh", "s3"],
     },
 }
@@ -223,7 +223,7 @@ def fav_marker(value, _):
     return _paint(value, "purple")
 
 
-def empty_dir_marker(value, _):
+def empty_item_marker(value, _):
     return _paint(value, "gray")
 
 
@@ -272,12 +272,12 @@ LAYOUT_EXTRAS = {
             },
         ],
     },
-    "empty_dir": {
-        "label": "Empty directories",
+    "empty_item": {
+        "label": "Empty directory or blank file",
         "markers": [
             {
-                "attr": "empty_dir",
-                "format": empty_dir_marker,
+                "attr": "empty_item",
+                "format": empty_item_marker,
                 "on": "name",
                 "side": "after",
             },
