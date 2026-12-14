@@ -6,10 +6,10 @@ def _handle_selected(ctx) -> bool:
     if not sels:
         return False
 
-    focus_item = ctx.pane.focused
     if any(not s.is_file for s in sels):
         return False
 
+    focus_item = ctx.pane.focused
     if focus_item.name not in (s.name for s in sels):
         return False
 
