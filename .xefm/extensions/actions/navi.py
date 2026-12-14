@@ -29,6 +29,11 @@ def open_desktop_to_other(ctx) -> None:
     ctx.other.activate()
 
 
+def duplicate_tab(ctx) -> None:
+    ctx.invoke("new_tab")
+    ctx.pane.cd(ctx.pane.path)
+
+
 def open_desktop_to_new_tab(ctx) -> None:
     ctx.invoke("new_tab")
     ctx.pane.cd(DESKTOP_PATH)
