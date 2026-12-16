@@ -14,33 +14,28 @@ def select_under_cursor(ctx) -> None:
     ctx.pane.select(lambda ent: ent.path == ctx.pane.focused.path)
 
 
-def smart_select_all(ctx) -> None:
-    entries = ctx.pane.entries
-    if not entries:
-        return
+def _toggle_selection(ctx, predicate) -> None:
+    """Toggle the selection of entries matching predicate."""
+    selected_paths = {ent.path for ent in ctx.pane.selected()}
+    matching_paths = {ent.path for ent in ctx.pane.entries if predicate(ent)}
 
-    selected = ctx.pane.selected()
-    selected_paths = [ent.path for ent in selected]
-    focused_is_dir = ctx.pane.focused.is_dir
-    focused_entries = [ent for ent in entries if ent.is_dir == focused_is_dir]
-    focused_non_hidden = [
-        ent for ent in focused_entries if not is_hidden_path(ent.path)
-    ]
+    paths_to_select = matching_paths - selected_paths
+    paths_to_unselect = matching_paths & selected_paths
 
-    if focused_non_hidden and not all(
-        ent.path in selected_paths for ent in focused_non_hidden
-    ):
-        ctx.pane.select(
-            lambda ent: ent.is_dir == focused_is_dir and not is_hidden_path(ent.path)
-        )
-        return
+    ctx.pane.select(lambda ent: ent.path in paths_to_select)
+    ctx.pane.unselect(lambda ent: ent.path in paths_to_unselect)
 
-    if not all(ent.path in selected_paths for ent in focused_entries):
-        ctx.pane.select(lambda ent: ent.is_dir == focused_is_dir)
-        return
 
-    if len(selected) != len(entries):
-        ctx.invoke("select_all")
+def select_hidden_items(ctx) -> None:
+    _toggle_selection(ctx, lambda ent: is_hidden_path(ent.path))
+
+
+def select_files(ctx) -> None:
+    _toggle_selection(ctx, lambda ent: not ent.is_dir)
+
+
+def select_dirs(ctx) -> None:
+    _toggle_selection(ctx, lambda ent: ent.is_dir)
 
 
 def select_by_extension(ctx) -> None:
