@@ -99,6 +99,7 @@ _KEY_BINDINGS = {
     "copy_names": [],
     "copy_paths": [],
     "create_archive": {"keys": ["Shift-Z"], "selection": "required"},
+    "create_daily_folder": ["N Shift-D"],
     "create_directory": [],
     "create_file": ["N F"],
     "cursor_bottom": ["END", "E"],
