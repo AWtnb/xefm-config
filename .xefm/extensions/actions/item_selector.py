@@ -14,28 +14,16 @@ def select_under_cursor(ctx) -> None:
     ctx.pane.select(lambda ent: ent.path == ctx.pane.focused.path)
 
 
-def _toggle_selection(ctx, predicate) -> None:
-    """Toggle the selection of entries matching predicate."""
-    selected_paths = {ent.path for ent in ctx.pane.selected()}
-    matching_paths = {ent.path for ent in ctx.pane.entries if predicate(ent)}
-
-    paths_to_select = matching_paths - selected_paths
-    paths_to_unselect = matching_paths & selected_paths
-
-    ctx.pane.select(lambda ent: ent.path in paths_to_select)
-    ctx.pane.unselect(lambda ent: ent.path in paths_to_unselect)
+def unselect_hidden_items(ctx) -> None:
+    ctx.pane.unselect(lambda ent: is_hidden_path(ent.path))
 
 
-def select_hidden_items(ctx) -> None:
-    _toggle_selection(ctx, lambda ent: is_hidden_path(ent.path))
+def unselect_files(ctx) -> None:
+    ctx.pane.unselect(lambda ent: not ent.is_dir)
 
 
-def select_files(ctx) -> None:
-    _toggle_selection(ctx, lambda ent: not ent.is_dir)
-
-
-def select_dirs(ctx) -> None:
-    _toggle_selection(ctx, lambda ent: ent.is_dir)
+def unselect_dirs(ctx) -> None:
+    ctx.pane.unselect(lambda ent: ent.is_dir)
 
 
 def select_by_extension(ctx) -> None:
