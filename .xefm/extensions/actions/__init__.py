@@ -7,6 +7,7 @@ from . import (
     archive,
     clipboard,
     cursor_jumper,
+    daily_folder,
     enter,
     favorites,
     item_selector,
@@ -21,6 +22,7 @@ from ._utils import IMAGE_FILE_PATTERNS
 # https://github.com/crftwr/xefm/blob/main/doc/CUSTOMIZATION_FEATURE.md
 _ACTIONS = {
     "compose_nfd_names": nfd_renamer.compose_nfd_names,
+    "create_daily_folder": daily_folder.create_daily_folder,
     "create_internet_shortcut": misc.create_internet_shortcut,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
