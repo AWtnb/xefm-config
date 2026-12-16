@@ -7,7 +7,7 @@ import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
-from xefm import favorites  # ty: ignore[unresolved-import]
+from xefm import favorites  # ty: ignore[import-not-found]
 
 from ._utils import fzf_filter
 

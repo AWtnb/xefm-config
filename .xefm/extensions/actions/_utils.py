@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from pathlib import Path
 
-from xefm.user_api import is_desktop_mode  # ty: ignore[unresolved-import]
+from xefm.user_api import is_desktop_mode  # ty: ignore[import-not-found]
 
 IMAGE_FILE_PATTERNS = ["*.jpg", "*.jpeg", "*.png", "*.webp"]
 

@@ -3,10 +3,10 @@ import platform  # noqa: F401
 import sys
 from pathlib import Path
 
-import actions  # ty: ignore[unresolved-import]
-import styles  # ty: ignore[unresolved-import]
-from xefm.backend_detector import is_desktop_mode  # ty: ignore[unresolved-import]
-from xefm.external_programs import (  # ty: ignore[unresolved-import]
+import actions  # ty: ignore[import-not-found]
+import styles  # ty: ignore[import-not-found]
+from xefm.backend_detector import is_desktop_mode  # ty: ignore[import-not-found]
+from xefm.external_programs import (  # ty: ignore[import-not-found]
     xefm_python,
     xefm_tool,
 )

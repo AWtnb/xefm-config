@@ -2,7 +2,7 @@ from collections.abc import Callable
 from itertools import groupby
 from typing import NamedTuple
 
-from xefm import (  # ty: ignore[unresolved-import]
+from xefm import (  # ty: ignore[import-not-found]
     favorites,
 )
 

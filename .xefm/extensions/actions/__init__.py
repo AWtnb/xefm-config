@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from xefm import favorites as xefm_favorites  # ty: ignore[unresolved-import]
+from xefm import favorites as xefm_favorites  # ty: ignore[import-not-found]
 
 from . import (
     archive,

@@ -2,8 +2,8 @@ import datetime
 import re
 from pathlib import Path
 
-from PIL import Image as PILImage  # ty: ignore[unresolved-import]
-from PIL.ExifTags import TAGS  # ty: ignore[unresolved-import]
+from PIL import Image as PILImage  # ty: ignore[import-not-found]
+from PIL.ExifTags import TAGS  # ty: ignore[import-not-found]
 
 from ._utils import pad2
 

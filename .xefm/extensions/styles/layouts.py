@@ -8,8 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from xefm import favorites  # ty: ignore[unresolved-import]
-from xefm.user_api import Cell  # ty: ignore[unresolved-import]
+from xefm import favorites  # ty: ignore[import-not-found]
+from xefm.user_api import Cell  # ty: ignore[import-not-found]
 
 
 def smart_mtime(_, entry):

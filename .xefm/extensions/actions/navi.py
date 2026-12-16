@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from xefm import netmount  # ty: ignore[unresolved-import]
+from xefm import netmount  # ty: ignore[import-not-found]
 
 from ._utils import get_git_root
 
