@@ -11,59 +11,64 @@ from ._utils import get_selected_or_focused
 from .item_selector import select_under_cursor
 
 
-def smart_mkdir(ctx) -> None:
+def _create_path(ctx, *, is_directory: bool, default: str = "") -> None:
     pane = ctx.pane
-    base = pane.path
-    today = datetime.now().strftime("%Y%m%d")
+    pane_path = str(pane.path)
+    item_type = "directory" if is_directory else "file"
+    item_types = "directories" if is_directory else "files"
+    if "://" in pane_path:
+        ctx.message(f"Creating {item_types} is supported only in local directories.")
+        return
 
-    def _mkdir(name: str) -> None:
-        new_path = base / name
-        if new_path.exists():
-            ctx.message(f"Path already exists: '{new_path}'")
-            return
+    base = Path(pane_path).resolve()
 
-        new_path.mkdir()
-        pane.cd(base, focus_name=name)
-
-    ctx.input("Directory name", default=today, on_accept=_mkdir)
-
-
-def create_internet_shortcut(ctx) -> None:
-    pane = ctx.pane
-    base = Path(str(pane.path))
-
-    def _create(url: str) -> None:
-        url = url.strip()
-        parsed = urlsplit(url)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            ctx.message("Enter a valid HTTP or HTTPS URL.")
-            return
-
-        name = parsed.hostname or "internet"
-        name = "".join(
-            "_" if character in '<>:"/\\|?*' or ord(character) < 32 else character
-            for character in name
-        ).strip().rstrip(".")
+    def _create(name: str) -> None:
+        name = name.strip()
         if not name:
-            name = "internet"
+            ctx.message(f"Enter a {item_type} name.")
+            return
 
-        shortcut = base / f"{name}.url"
-        if shortcut.exists():
-            ctx.message(f"Path already exists: '{shortcut.name}'")
+        relative_path = Path(name)
+        if relative_path.is_absolute() or relative_path.root or relative_path.drive:
+            ctx.message("Enter a path relative to the active directory.")
             return
 
         try:
-            shortcut.write_text(
-                f"[InternetShortcut]\nURL={url}\n",
-                encoding="utf-8",
-            )
-        except OSError as error:
-            ctx.message(f"Could not create internet shortcut: {error}")
+            target = (base / relative_path).resolve()
+            relative_path = target.relative_to(base)
+        except (OSError, ValueError):
+            ctx.message("Enter a path inside the active directory.")
             return
 
-        ctx.message(f"Created '{shortcut.name}'")
+        if target.exists():
+            ctx.message(f"Path already exists: '{relative_path}'")
+            return
 
-    ctx.input("URL", default="https://", on_accept=_create)
+        try:
+            if is_directory:
+                target.mkdir(parents=True, exist_ok=False)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch(exist_ok=False)
+        except OSError as error:
+            ctx.message(f"Could not create {item_type}: {error}")
+            return
+
+        pane.cd(base, focus_name=relative_path.parts[0])
+        ctx.message(f"Created '{relative_path}'")
+
+    ctx.input(f"{item_type.title()} name", default=default, on_accept=_create)
+
+
+def create_directory(ctx) -> None:
+    """Create a directory and any missing parent directories."""
+    today = datetime.now().strftime("%Y%m%d")
+    _create_path(ctx, is_directory=True, default=today)
+
+
+def create_file(ctx) -> None:
+    """Create a file and any missing parent directories."""
+    _create_path(ctx, is_directory=False)
 
 
 def move_files_to(ctx) -> None:
@@ -98,6 +103,48 @@ def move_files_to(ctx) -> None:
         ctx.move(items, destination)
 
     ctx.input("Destination folder path", on_accept=_move, complete="directory")
+
+
+def create_internet_shortcut(ctx) -> None:
+    pane = ctx.pane
+    base = Path(str(pane.path))
+
+    def _create(url: str) -> None:
+        url = url.strip()
+        parsed = urlsplit(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            ctx.message("Enter a valid HTTP or HTTPS URL.")
+            return
+
+        name = parsed.hostname or "internet"
+        name = (
+            "".join(
+                "_" if character in '<>:"/\\|?*' or ord(character) < 32 else character
+                for character in name
+            )
+            .strip()
+            .rstrip(".")
+        )
+        if not name:
+            name = "internet"
+
+        shortcut = base / f"{name}.url"
+        if shortcut.exists():
+            ctx.message(f"Path already exists: '{shortcut.name}'")
+            return
+
+        try:
+            shortcut.write_text(
+                f"[InternetShortcut]\nURL={url}\n",
+                encoding="utf-8",
+            )
+        except OSError as error:
+            ctx.message(f"Could not create internet shortcut: {error}")
+            return
+
+        ctx.message(f"Created '{shortcut.name}'")
+
+    ctx.input("URL", default="https://", on_accept=_create)
 
 
 def lazygit(ctx) -> None:

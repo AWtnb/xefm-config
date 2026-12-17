@@ -23,6 +23,8 @@ from ._utils import IMAGE_FILE_PATTERNS
 _ACTIONS = {
     "compose_nfd_names": nfd_renamer.compose_nfd_names,
     "create_daily_folder": daily_folder.create_daily_folder,
+    "create_file": {"func": misc.create_file, "override": True},
+    "create_directory": {"func": misc.create_directory, "override": True},
     "create_internet_shortcut": misc.create_internet_shortcut,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
@@ -62,7 +64,6 @@ _ACTIONS = {
     "select_nfd_names": item_selector.select_nfd_names,
     "smart_copy": clipboard.smart_copy,
     "smart_enter": enter.smart_enter,
-    "smart_mkdir": misc.smart_mkdir,
     "write_dir_tree": tree.write_dir_tree,
 }
 
@@ -97,7 +98,7 @@ _KEY_BINDINGS = {
     "copy_paths": [],
     "create_archive": {"keys": ["Shift-Z"], "selection": "required"},
     "create_daily_folder": ["N Shift-D"],
-    "create_directory": [],
+    "create_directory": ["N D"],
     "create_file": ["N F"],
     "cursor_bottom": ["END", "E"],
     "cursor_down": ["DOWN", "J"],
@@ -211,7 +212,6 @@ _KEY_BINDINGS = {
     "settings_menu": ["Shift-Z"],
     "smart_copy": ["Ctrl-C"],
     "smart_enter": ["L", "RIGHT", "ENTER"],
-    "smart_mkdir": ["N D"],
     "sort": ["S"],
     "subshell": ["@"],
     "switch_pane": ["TAB"],
