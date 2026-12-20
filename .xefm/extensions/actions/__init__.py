@@ -100,6 +100,7 @@ _KEY_BINDINGS = {
     "create_daily_folder": ["N Shift-D"],
     "create_directory": ["N D"],
     "create_file": ["N F"],
+    "create_items": ["N Shift-F"],
     "cursor_bottom": ["END", "E"],
     "cursor_down": ["DOWN", "J"],
     "cursor_next_selected": [],
