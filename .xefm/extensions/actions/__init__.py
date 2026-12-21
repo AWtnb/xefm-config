@@ -141,7 +141,7 @@ _KEY_BINDINGS = {
     "go_back": ["Alt-LEFT"],
     "go_forward": ["Alt-RIGHT"],
     "go_git_root": ["0 ^"],
-    "go_parent": ["BACKSPACE", "H", "LEFT"],
+    "go_parent": ["H", "LEFT", "BACKSPACE"],
     "go_root": [],
     "help": ["F1"],
     "history": ["Ctrl-Z"],
