@@ -76,7 +76,6 @@ def _git_output(path, *args):
             ["git", "-C", str(path), *args],
             check=True,
             capture_output=True,
-            text=True,
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
         return result.stdout
