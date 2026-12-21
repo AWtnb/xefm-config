@@ -70,11 +70,10 @@ def _write_context(ctx, root: Path, rel_paths: list[str]) -> str | None:
         root_name = root_path.anchor
     border = "````"  # for nested codeblock
 
-    lines: list[str] = [f"# CONTEXT of `{root_name}`\n"]
-    lines.append("## DIRECTORIES (excerpt)\n")
-    lines.append(f"root: `{root_name}`\n")
+    lines: list[str] = [f"# CONTEXT of `{root_name}` dir\n"]
+    lines.append("## DIRECTORY TREE (excerpt)\n")
     lines.append(border)
-    lines.extend(rel_paths)
+    lines.extend([str(Path(root_name, p).as_posix()) for p in rel_paths])
     lines.append(f"{border}\n")
     lines.append("## FILE CONTENTS\n")
 
