@@ -28,6 +28,7 @@ _ACTIONS = {
     "create_internet_shortcut": misc.create_internet_shortcut,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
+    "duplicate_files": {"func": misc.duplicate_files, "override": True},
     "edit_config": {"func": misc.launch_config_repo, "override": True},
     "extract_archive": {"func": archive.extract_archive, "override": True},
     "focus_newest_item": cursor_jumper.focus_newest_item,

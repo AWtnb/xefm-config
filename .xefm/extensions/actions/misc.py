@@ -105,6 +105,85 @@ def move_files_to(ctx) -> None:
     ctx.input("Destination folder path", on_accept=_move, complete="directory")
 
 
+def duplicate_files(ctx) -> None:
+    """Duplicate the focused or selected item with a new name."""
+    pane = ctx.pane
+    items = pane.selected() or [pane.focused]
+    if len(items) != 1 or items[0] is None:
+        ctx.message("Select exactly one item to duplicate.")
+        return
+
+    pane_path = str(pane.path)
+    if "://" in pane_path:
+        ctx.message("Duplicating items is supported only in local directories.")
+        return
+
+    source = Path(items[0].path)
+    base = Path(pane_path).resolve()
+
+    def _duplicate(new_name: str) -> None:
+        new_name = new_name.strip()
+        if not new_name or new_name in {".", ".."}:
+            ctx.message("Enter a valid new name.")
+            return
+
+        relative_name = Path(new_name)
+        if relative_name.is_absolute() or relative_name.root or relative_name.drive:
+            ctx.message("Enter a name in the active directory.")
+            return
+        if len(relative_name.parts) != 1:
+            ctx.message("Enter a name without directories.")
+            return
+
+        target = base / new_name
+        if os.path.lexists(target):
+            ctx.message(f"Path already exists: '{new_name}'")
+            return
+
+        temporary = None
+        for index in range(1000):
+            candidate = base / f".{source.name}.xefm-duplicate-{index}"
+            if not os.path.lexists(candidate):
+                temporary = candidate
+                break
+
+        if temporary is None:
+            ctx.message("Could not reserve a temporary duplicate name.")
+            return
+
+        try:
+            if source.is_symlink():
+                os.symlink(
+                    os.readlink(source),
+                    temporary,
+                    target_is_directory=source.is_dir(),
+                )
+            elif source.is_dir():
+                shutil.copytree(source, temporary, symlinks=True)
+            else:
+                shutil.copy2(source, temporary)
+            temporary.rename(target)
+        except (OSError, shutil.Error) as error:
+            if temporary is not None and os.path.lexists(temporary):
+                if temporary.is_dir() and not temporary.is_symlink():
+                    try:
+                        shutil.rmtree(temporary)
+                    except OSError:
+                        pass
+                else:
+                    try:
+                        temporary.unlink()
+                    except OSError:
+                        pass
+            ctx.message(f"Could not duplicate item: {error}")
+            return
+
+        pane.cd(base, focus_name=new_name)
+        ctx.message(f"Duplicated '{source.name}' as '{new_name}'")
+
+    ctx.input("New name", default=source.name, on_accept=_duplicate)
+
+
 def create_internet_shortcut(ctx) -> None:
     pane = ctx.pane
     base = Path(str(pane.path))
