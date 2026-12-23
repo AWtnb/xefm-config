@@ -138,7 +138,7 @@ def read_link_dummy(_, entries) -> list:
     return values
 
 
-FAV_SYMBOL = "\u2605"
+FAV_SYMBOL = "\u2691"
 
 
 def read_favorites(_, entries) -> list:

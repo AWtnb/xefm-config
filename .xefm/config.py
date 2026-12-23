@@ -17,6 +17,7 @@ class Config:
     UI_FONT_NAME = "HackGen" if sys.platform == "win32" else None
     MONO_FONT_NAME = "HackGen" if sys.platform == "win32" else None
     FONT_SIZE = 16
+    WIDE_CHARS = "●▲■★▼◆○△□☆▽◇"
 
     LANGUAGE = "en"
     SHOW_HIDDEN_FILES = True
