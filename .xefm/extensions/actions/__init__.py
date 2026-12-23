@@ -26,6 +26,7 @@ _ACTIONS = {
     "create_file": {"func": misc.create_file, "override": True},
     "create_directory": {"func": misc.create_directory, "override": True},
     "create_internet_shortcut": misc.create_internet_shortcut,
+    "create_shortcut": misc.create_shortcut,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
     "edit_config": {"func": misc.launch_config_repo, "override": True},

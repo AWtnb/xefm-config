@@ -10,6 +10,21 @@ from xefm.user_api import is_desktop_mode  # ty: ignore[import-not-found]
 IMAGE_FILE_PATTERNS = ["*.jpg", "*.jpeg", "*.png", "*.webp"]
 
 
+from pathlib import PureWindowsPath
+
+
+def is_network_path(path: str | Path) -> bool:
+    """Return whether a path is a URL-like or Windows UNC/extended UNC path."""
+    path_text = str(path)
+    if "://" in path_text:
+        return True
+
+    drive = PureWindowsPath(path_text).drive.upper()
+    if drive.startswith("\\\\?\\"):
+        return drive.startswith("\\\\?\\UNC\\")
+    return drive.startswith("\\\\")
+
+
 def is_image_file(name: str) -> bool:
     return any(name.lower().endswith(p[1:]) for p in IMAGE_FILE_PATTERNS)
 

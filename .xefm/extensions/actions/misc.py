@@ -1,4 +1,6 @@
+import base64
 import configparser
+import json
 import os
 import shutil
 import subprocess
@@ -7,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ._utils import get_selected_or_focused
+from ._utils import get_selected_or_focused, is_network_path
 from .item_selector import select_under_cursor
 
 
@@ -16,7 +18,7 @@ def _create_path(ctx, *, is_directory: bool, default: str = "") -> None:
     pane_path = str(pane.path)
     item_type = "directory" if is_directory else "file"
     item_types = "directories" if is_directory else "files"
-    if "://" in pane_path:
+    if is_network_path(pane_path):
         ctx.message(f"Creating {item_types} is supported only in local directories.")
         return
 
@@ -163,6 +165,81 @@ def create_internet_shortcut(ctx) -> None:
         ctx.message(f"Created '{shortcut.name}'")
 
     ctx.input("URL", default="https://", on_accept=_create)
+
+
+def create_shortcut(ctx) -> None:
+    """Create Windows shortcuts for the selected items in the other pane."""
+    if os.name != "nt":
+        ctx.message("Windows shortcuts can be created only on Windows.")
+        return
+
+    source_pane = ctx.pane
+    target_pane = ctx.other
+    source_pane_path = str(source_pane.path)
+    target_pane_path = str(target_pane.path)
+    if is_network_path(source_pane_path) or is_network_path(target_pane_path):
+        ctx.message("Windows shortcuts require local directories.")
+        return
+
+    targets = source_pane.selected()
+    if not targets and source_pane.focused is not None:
+        targets = [source_pane.focused]
+    if not targets:
+        ctx.message("Select at least one item.")
+        return
+
+    destination_directory = Path(target_pane_path).resolve()
+    links = [
+        {
+            "source": str(target.path),
+            "destination": str(destination_directory / f"{target.name}.lnk"),
+        }
+        for target in targets
+    ]
+
+    payload = base64.b64encode(
+        json.dumps(links, ensure_ascii=False).encode("utf-8")
+    ).decode("ascii")
+    script = f"""
+$pairs = ConvertFrom-Json ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{payload}')))
+$shell = New-Object -ComObject WScript.Shell
+foreach ($pair in $pairs) {{
+    $shortcut = $shell.CreateShortcut([string]$pair.destination)
+    $source = [string]$pair.source
+    $shortcut.TargetPath = $source
+    $shortcut.WorkingDirectory = [IO.Path]::GetDirectoryName($source)
+    $shortcut.Save()
+}}
+"""
+    encoded_script = base64.b64encode(script.encode("utf-16le")).decode("ascii")
+    try:
+        result = subprocess.run(
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-STA",
+                "-EncodedCommand",
+                encoded_script,
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+    except OSError as error:
+        ctx.message(f"Could not create Windows shortcuts: {error}")
+        return
+
+    if result.returncode:
+        details = (result.stderr or result.stdout).strip()
+        ctx.message(
+            f"Could not create Windows shortcuts: {details or f'exit code {result.returncode}'}"
+        )
+        return
+
+    target_pane.refresh()
+    ctx.message(f"Created {len(links)} Windows shortcut(s).")
 
 
 def lazygit(ctx) -> None:

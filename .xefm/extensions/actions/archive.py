@@ -3,6 +3,8 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from ._utils import is_network_path
+
 
 def _archive_member_path(destination: Path, name: str) -> Path:
     member = PurePosixPath(name.replace("\\", "/"))
@@ -80,7 +82,7 @@ def extract_archive(ctx) -> None:
         return
 
     archive_path_text = str(targets[0].path)
-    if "://" in archive_path_text:
+    if is_network_path(archive_path_text):
         ctx.message("Only local archives can be extracted.")
         return
 
