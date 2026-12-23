@@ -118,6 +118,10 @@ def smart_paste(ctx) -> None:
         _save_image(ctx, clipboard)
         return
 
+    if isinstance(clipboard, (list, tuple)):
+        ctx.invoke("clipboard_paste")
+        return
+
     if isinstance(clipboard, str):
         path = _clipboard_path(clipboard, Path(ctx.pane.path))
         if path is not None:
