@@ -29,7 +29,9 @@ def smart_copy(ctx) -> None:
     if str(git_root) != ctx.pane.path:
         options.append("Relative path")
 
-    options.append("Codeblock")
+    if all(not e.is_dir for e in target):
+        options.append("Codeblock")
+
     options.append("Tree")
     options.append("Entry")
 
