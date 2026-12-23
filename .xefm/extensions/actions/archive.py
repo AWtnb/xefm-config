@@ -136,7 +136,6 @@ def extract_archive(ctx) -> None:
             if outcome.ok:
                 pane.refresh()
                 c.message(f"Extracted '{archive_path.name}' to '{destination}'.")
-                c.pane.cd(pane_path, focus_name=name)
             elif outcome.status == "cancelled":
                 c.message(
                     f"Extraction cancelled; partial files may remain in '{destination}'."
