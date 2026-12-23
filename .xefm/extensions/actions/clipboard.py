@@ -1,7 +1,11 @@
+import os
 from datetime import datetime
 from pathlib import Path
 
-from PIL import ImageGrab  # ty: ignore[import-not-found]
+from PIL import (  # ty: ignore[import-not-found]
+    Image,
+    ImageGrab,
+)
 
 from ._utils import get_git_root, get_selected_or_focused
 from .tree import tree_info_of
@@ -70,16 +74,58 @@ def smart_copy(ctx) -> None:
     ctx.choose(title="Copy:", items=options, on_result=_copy)
 
 
-def save_image_on_clipboard(ctx) -> None:
+def _save_image(ctx, img: Image.Image) -> None:
     pane = ctx.pane
     base = pane.path
-
-    img = ImageGrab.grabclipboard()
-    if not img:
-        ctx.message("No image data on clipboard")
-        return
-
     save_name = datetime.now().strftime("%Y%m%d-%H%M%S") + ".png"
     save_path = Path(base) / save_name
     img.save(save_path)
     ctx.pane.cd(base, focus_name=save_name)
+
+
+def save_image_on_clipboard(ctx) -> None:
+    """Save an image from the clipboard to the current directory."""
+    img = ImageGrab.grabclipboard()
+    if not isinstance(img, Image.Image):
+        ctx.message("No image data on clipboard")
+        return
+
+    _save_image(ctx, img)
+
+
+def _clipboard_path(text: str, base: Path) -> Path | None:
+    value = text.strip()
+    if not value or len(value.splitlines()) != 1:
+        return None
+
+    if 1 < len(value) and value[0] == value[-1] and value[0] in {'"', "'"}:
+        value = value[1:-1]
+
+    value = os.path.expandvars(os.path.expanduser(value))
+    path = Path(value)
+    if not path.is_absolute():
+        path = base / path
+    if not path.exists():
+        return None
+    return path
+
+
+def smart_paste(ctx) -> None:
+    """Paste files, navigate to a clipboard path, or save a clipboard image."""
+    clipboard = ImageGrab.grabclipboard()
+
+    if isinstance(clipboard, Image.Image):
+        _save_image(ctx, clipboard)
+        return
+
+    if isinstance(clipboard, str):
+        path = _clipboard_path(clipboard, Path(ctx.pane.path))
+        if path is not None:
+            if path.is_dir():
+                ctx.pane.cd(path)
+                return
+
+            ctx.pane.cd(path.parent, focus_name=path.name)
+            return
+
+    ctx.invoke("clipboard_paste")
