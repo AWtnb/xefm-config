@@ -43,7 +43,7 @@ def write_dir_tree(ctx) -> None:
     ctx.other.cd(ctx.other.path, out_name)
 
 
-def _write_context(ctx, root: Path, rel_paths: list[str]) -> str | None:
+def _write_context(ctx, root: Path, rel_paths: list[str], out_dir: Path) -> str | None:
     root_path = Path(root).resolve()
     targets = []
     for rel in rel_paths:
@@ -94,7 +94,7 @@ def _write_context(ctx, root: Path, rel_paths: list[str]) -> str | None:
         lines.append(f"{border}\n")
 
     out_name = f"{root_name}.context.md"
-    out_path = Path(ctx.other.path) / out_name
+    out_path = out_dir / out_name
     out_path.write_text("\n".join(lines), encoding="utf-8")
     return out_name
 
@@ -189,6 +189,7 @@ def _summarize(ctx, editor: str | list[str]) -> None:
     tree_path = Path(temp_dir.name) / f"{root.name}.tree.txt"
     tree_path.write_text("\n".join(rel_paths), encoding="utf-8")
     command = [editor] if isinstance(editor, str) else editor
+    out_dir = Path(ctx.other.path)
 
     def _on_editor_done(c, code: int | None) -> None:
         try:
@@ -202,11 +203,10 @@ def _summarize(ctx, editor: str | list[str]) -> None:
                 c.message(f"Could not read edited tree: {error}")
                 return
 
-            out_name = _write_context(c, root, edited_paths)
+            out_name = _write_context(c, root, edited_paths, out_dir)
             if out_name is None:
                 c.message("No files to summarize.")
                 return
-            c.other.cd(c.other.path, out_name)
         finally:
             temp_dir.cleanup()
 
@@ -224,12 +224,11 @@ def _summarize(ctx, editor: str | list[str]) -> None:
 def _summarize_from_src(ctx, src_path: Path) -> None:
     rel_paths = src_path.read_text(encoding="utf-8").splitlines()
     root = get_git_root(str(ctx.other.path))
-    out_name = _write_context(ctx, root, rel_paths)
+    out_dir = Path(ctx.pane.path)
+    out_name = _write_context(ctx, root, rel_paths, out_dir)
     if out_name is None:
         ctx.message("No files to summarize.")
         return
-
-    ctx.other.cd(ctx.other.path, out_name)
 
 
 def summarize(ctx, editor: str | list[str]) -> None:
