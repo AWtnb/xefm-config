@@ -17,11 +17,6 @@ def _create_path(ctx, *, is_directory: bool, default: str = "") -> None:
     pane = ctx.pane
     pane_path = str(pane.path)
     item_type = "directory" if is_directory else "file"
-    item_types = "directories" if is_directory else "files"
-    if is_network_path(pane_path):
-        ctx.message(f"Creating {item_types} is supported only in local directories.")
-        return
-
     base = Path(pane_path).resolve()
 
     def _create(name: str) -> None:
