@@ -203,7 +203,6 @@ _KEY_BINDINGS = {
     "reset_log_height": ["_"],
     "reset_pane_boundary": ["MINUS", "|"],
     "reveal_in_os": ["Shift-E", "Ctrl-O E"],
-    "save_image_on_clipboard": ["Shift-I"],
     "scroll_log_down": ["Shift-J", "Shift-DOWN"],
     "scroll_log_page_down": [],
     "scroll_log_page_up": [],
