@@ -26,6 +26,17 @@ def unselect_dirs(ctx) -> None:
     ctx.pane.unselect(lambda ent: ent.is_dir)
 
 
+def sync_selection_to_other(ctx) -> None:
+    """Sync this pane's selection to items with matching names in the other pane."""
+    other_selected = ctx.other.selected()
+    if not other_selected:
+        return
+
+    names = {item.name for item in other_selected}
+    ctx.pane.unselect(lambda _: True)
+    ctx.pane.select(lambda ent: ent.name in names)
+
+
 def select_by_extension(ctx) -> None:
 
     target = ctx.pane.selected() or ctx.pane.entries

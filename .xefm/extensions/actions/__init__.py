@@ -67,6 +67,7 @@ _ACTIONS = {
     "smart_copy": clipboard.smart_copy,
     "smart_paste": clipboard.smart_paste,
     "smart_enter": enter.smart_enter,
+    "sync_selection_to_other": item_selector.sync_selection_to_other,
     "write_dir_tree": tree.write_dir_tree,
 }
 
