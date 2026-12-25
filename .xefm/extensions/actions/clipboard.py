@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
 
 from PIL import (  # ty: ignore[import-not-found]
@@ -16,55 +17,66 @@ def _as_codeblock(root: Path, path: Path) -> str:
     return f"\n\n{border}{path.relative_to(root)}\n{content}\n{border}\n\n"
 
 
+class CopyMode(StrEnum):
+    PATH = "Path"
+    NAME = "Name"
+    TEXT_CONTENT = "Text content"
+    BASENAME = "Basename"
+    RELATIVE_PATH = "Relative path"
+    CODEBLOCK = "Codeblock"
+    TREE = "Tree"
+    ENTRY = "Entry"
+
+
 def smart_copy(ctx) -> None:
     target = get_selected_or_focused(ctx)
 
-    options = ["Path", "Name"]
+    options = [CopyMode.PATH, CopyMode.NAME]
 
     if len(target) == 1 and not target[0].is_dir:
-        options.append("Text content")
+        options.append(CopyMode.TEXT_CONTENT)
 
     if not all(e.is_dir for e in target):
-        options.append("Basename")
+        options.append(CopyMode.BASENAME)
 
     git_root = get_git_root(ctx.pane.path)
     if str(git_root) != ctx.pane.path:
-        options.append("Relative path")
+        options.append(CopyMode.RELATIVE_PATH)
 
     if all(not e.is_dir for e in target):
-        options.append("Codeblock")
+        options.append(CopyMode.CODEBLOCK)
 
-    options.append("Tree")
-    options.append("Entry")
+    options.append(CopyMode.TREE)
+    options.append(CopyMode.ENTRY)
 
     def _copy(i: int | None) -> None:
         if i is None:
             return
 
         sel = options[i]
-        if sel == "Path":
+        if sel == CopyMode.PATH:
             ctx.copy_text("\n".join(str(e.path) for e in target))
             return
 
-        if sel == "Name":
+        if sel == CopyMode.NAME:
             ctx.copy_text("\n".join(e.name for e in target))
             return
 
-        if sel == "Text content":
-            ctx.copy_text(Path(target[0]).read_text(encoding="utf-8"))
+        if sel == CopyMode.TEXT_CONTENT:
+            ctx.copy_text(Path(target[0].path).read_text(encoding="utf-8"))
             return
 
-        if sel == "Basename":
+        if sel == CopyMode.BASENAME:
             ctx.copy_text("\n".join(e.path.stem for e in target))
             return
 
-        if sel == "Relative path":
+        if sel == CopyMode.RELATIVE_PATH:
             ctx.copy_text(
                 "\n".join(str(e.path.relative_to(git_root).as_posix()) for e in target)
             )
             return
 
-        if sel == "Codeblock":
+        if sel == CopyMode.CODEBLOCK:
             ctx.copy_text(
                 "\n".join(
                     _as_codeblock(git_root, e.path) for e in target if not e.is_dir
@@ -72,7 +84,7 @@ def smart_copy(ctx) -> None:
             )
             return
 
-        if sel == "Tree":
+        if sel == CopyMode.TREE:
             rel_paths = tree_info_of(ctx, git_root)
             ctx.copy_text("\n".join(rel_paths))
             return
