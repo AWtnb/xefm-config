@@ -112,7 +112,7 @@ class Config:
     ACTIONS, EVENT_HOOKS, KEY_BINDINGS, FILE_ASSOCIATIONS = actions.setup(TEXT_EDITOR)
 
     def underscore_based_sortkey(entry) -> tuple:
-        name = entry.name  # ty: ignore[unresolved-attribute]
+        name = entry.name  # ty: ignore[missing-attribute]
         stem, ext = os.path.splitext(name)
         underscore_count = len(name) - len(name.lstrip("_"))
 
