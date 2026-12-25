@@ -1,4 +1,3 @@
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -21,6 +20,9 @@ def smart_copy(ctx) -> None:
     target = get_selected_or_focused(ctx)
 
     options = ["Path", "Name"]
+
+    if len(target) == 1 and not target[0].is_dir:
+        options.append("Text content")
 
     if not all(e.is_dir for e in target):
         options.append("Basename")
@@ -46,6 +48,10 @@ def smart_copy(ctx) -> None:
 
         if sel == "Name":
             ctx.copy_text("\n".join(e.name for e in target))
+            return
+
+        if sel == "Text content":
+            ctx.copy_text(Path(target[0]).read_text(encoding="utf-8"))
             return
 
         if sel == "Basename":
@@ -93,45 +99,3 @@ def save_image_on_clipboard(ctx) -> None:
         return
 
     _save_image(ctx, img)
-
-
-def _clipboard_path(text: str, base: Path) -> Path | None:
-    value = text.strip()
-    if not value or len(value.splitlines()) != 1:
-        return None
-
-    if 1 < len(value) and value[0] == value[-1] and value[0] in {'"', "'"}:
-        value = value[1:-1]
-
-    value = os.path.expandvars(os.path.expanduser(value))
-    path = Path(value)
-    if not path.is_absolute():
-        path = base / path
-    if not path.exists():
-        return None
-    return path
-
-
-def smart_paste(ctx) -> None:
-    """Paste files, navigate to a clipboard path, or save a clipboard image."""
-    clipboard = ImageGrab.grabclipboard()
-
-    if isinstance(clipboard, Image.Image):
-        _save_image(ctx, clipboard)
-        return
-
-    if isinstance(clipboard, (list, tuple)):
-        ctx.invoke("clipboard_paste")
-        return
-
-    if isinstance(clipboard, str):
-        path = _clipboard_path(clipboard, Path(ctx.pane.path))
-        if path is not None:
-            if path.is_dir():
-                ctx.pane.cd(path)
-                return
-
-            ctx.pane.cd(path.parent, focus_name=path.name)
-            return
-
-    ctx.invoke("clipboard_paste")
