@@ -54,19 +54,8 @@ def smart_enter(ctx) -> None:
 
     if ext in [".docx", ".xlsx"]:
         size = ctx.pane.focused.size
-        if 1024 * 1024 < size:
-
-            def _open(ok: bool) -> None:
-                if ok:
-                    ctx.invoke("open_with_os")
-
-            ctx.confirm(
-                f"Open large {ext} file ({size}) with associated app?",
-                on_result=_open,
-            )
-            return
-
-        ctx.invoke("view_file")
+        act = "open_with_os" if 1024 * 1024 < size else "view_file"
+        ctx.invoke(act)
         return
 
     if ctx._app._quick_view:
