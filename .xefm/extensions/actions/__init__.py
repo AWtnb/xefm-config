@@ -29,6 +29,7 @@ _ACTIONS = {
     "create_shortcut": misc.create_shortcut,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
+    "edit_with_os": misc.edit_with_os,
     "edit_config": {"func": misc.launch_config_repo, "override": True},
     "extract_archive": {"func": archive.extract_archive, "override": True},
     "focus_newest_item": cursor_jumper.focus_newest_item,
@@ -335,7 +336,7 @@ _FILE_ASSOCIATIONS = [
     },
     {
         "pattern": ["*.csv"],
-        "edit": {"action": "open_with_os"},
+        "edit": {"action": "edit_with_os"},
     },
     {
         "pattern": ["*.zip"],

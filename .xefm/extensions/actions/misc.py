@@ -368,6 +368,15 @@ def open_with_smoothcsv(ctx) -> None:
             ctx.run_program([smooth_csv_path, str(entry.path)])
 
 
+def edit_with_os(ctx) -> None:
+    """Edit the focused item with its OS default application."""
+    focused = ctx.pane.focused
+    if focused is None or focused.is_dir:
+        return
+
+    os.startfile(str(focused.path))
+
+
 def quick_copy(ctx) -> None:
     if not ctx.pane.selected():
         select_under_cursor(ctx)
