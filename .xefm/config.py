@@ -1,5 +1,6 @@
 import os
 import platform  # noqa: F401
+import shutil
 import sys
 from pathlib import Path
 
@@ -74,7 +75,7 @@ class Config:
     TEXT_DIFF = ["code", "--diff"] if is_desktop_mode() else "vimdiff"
 
     # https://github.com/crftwr/xefm/blob/main/doc/TERMINAL_FEATURE.md
-    SUBSHELL = None
+    SUBSHELL = shutil.which("pwsh")
     TERMINAL_CTRL_CLIPBOARD = True
 
     AGENTS = []  # noqa: RUF012
