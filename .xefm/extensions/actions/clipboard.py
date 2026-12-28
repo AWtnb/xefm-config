@@ -20,10 +20,10 @@ def _as_codeblock(root: Path, path: Path) -> str:
 class CopyMode(StrEnum):
     PATH = "Path"
     NAME = "Name"
-    TEXT_CONTENT = "Text content"
+    TEXT_CONTENT = "Text content (utf-8)"
     BASENAME = "Basename"
     RELATIVE_PATH = "Relative path"
-    CODEBLOCK = "Codeblock"
+    CODEBLOCK = "Codeblock (utf-8)"
     TREE = "Tree"
     ENTRY = "Entry"
 
