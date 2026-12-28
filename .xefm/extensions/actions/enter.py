@@ -1,3 +1,5 @@
+import os
+
 from ._utils import is_image_file
 
 
@@ -49,13 +51,15 @@ def smart_enter(ctx) -> None:
     if ext in [".pdf", ".tbx", ".cmx", ".pptx", ".mp3", ".mp4"] or is_image_file(
         focus_path.name
     ):
-        ctx.invoke("open_with_os")
+        os.startfile(focus_path)
         return
 
     if ext in [".docx", ".xlsx"]:
         size = ctx.pane.focused.size
-        act = "open_with_os" if 1024 * 1024 < size else "view_file"
-        ctx.invoke(act)
+        if 1024 * 1024 < size:
+            os.startfile(focus_path)
+        else:
+            ctx.invoke("view_file")
         return
 
     if ctx._app._quick_view:

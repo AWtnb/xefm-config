@@ -29,7 +29,6 @@ _ACTIONS = {
     "create_shortcut": misc.create_shortcut,
     "diff_with_vscode": misc.diff_with_vscode,
     "diffinity": misc.diffinity,
-    "edit_with_os": misc.edit_with_os,
     "edit_config": {"func": misc.launch_config_repo, "override": True},
     "extract_archive": {"func": archive.extract_archive, "override": True},
     "focus_newest_item": cursor_jumper.focus_newest_item,
@@ -51,7 +50,6 @@ _ACTIONS = {
     "open_in_vscode": misc.open_in_vscode,
     "open_parent_to_other": navi.open_parent_to_other,
     "open_to_other": navi.open_to_other,
-    "open_with_smoothcsv": misc.open_with_smoothcsv,
     "quick_copy": misc.quick_copy,
     "quick_move": misc.quick_move,
     "recycle_bin": misc.launch_recycle_bin,
@@ -82,7 +80,7 @@ _KEY_BINDINGS = {
     "adjust_pane_right": ["]"],
     "change_encoding": ["Shift-E"],
     "check_extension_updates": [],
-    "choose_layout": ["Shift-L"],
+    "choose_layout": ["Alt-L"],
     "clear_filter": ["*"],
     "clipboard_clear": [],
     "clipboard_copy": ["Y"],
@@ -179,11 +177,10 @@ _KEY_BINDINGS = {
     "open_list_from_command": ["Ctrl-O C"],
     "open_list_from_clipboard": [],
     "open_item": [],
-    "open_with": ["Ctrl-O W"],
-    "open_with_smoothcsv": [","],
+    "open_with": ["W"],
     "open_parent_to_other": ["Shift-U"],
     "open_with_os": ["Ctrl-ENTER", "Ctrl-O ENTER", "Ctrl-J"],
-    "open_to_other": ["Ctrl-O O"],
+    "open_to_other": ["Shift-L"],
     "page_down": ["PAGE_DOWN"],
     "page_up": ["PAGE_UP"],
     "prev_tab": ["T Shift-N"],
@@ -203,7 +200,7 @@ _KEY_BINDINGS = {
     "rename_in_editor": ["Shift-R"],
     "reset_log_height": ["_"],
     "reset_pane_boundary": ["MINUS", "|"],
-    "reveal_in_os": ["Shift-E", "Ctrl-O E"],
+    "reveal_in_os": ["Ctrl-O E"],
     "save_image_on_clipboard": ["Shift-I"],
     "scroll_log_down": ["Shift-J", "Shift-DOWN"],
     "scroll_log_page_down": [],
@@ -286,6 +283,8 @@ _EVENT_HOOKS = {
     "quit": [backup_favorites],
 }
 
+SMOOTH_CSV_CMD = ["C:/Program Files/SmoothCSV/smoothcsv-cli.exe"]
+
 # https://github.com/crftwr/xefm/blob/main/doc/FILE_ASSOCIATIONS_FEATURE.md
 # https://github.com/crftwr/xefm/blob/main/doc/OPEN_WITH_FEATURE.md
 _FILE_ASSOCIATIONS = [
@@ -322,7 +321,7 @@ _FILE_ASSOCIATIONS = [
         "open_with": [
             {
                 "name": "Smooth CSV",
-                "command": ["C:/Program Files/SmoothCSV/smoothcsv-cli.exe"],
+                "command": SMOOTH_CSV_CMD,
             },
         ],
     },
@@ -336,7 +335,7 @@ _FILE_ASSOCIATIONS = [
     },
     {
         "pattern": ["*.csv"],
-        "edit": {"action": "edit_with_os"},
+        "edit": SMOOTH_CSV_CMD,
     },
     {
         "pattern": ["*.zip"],

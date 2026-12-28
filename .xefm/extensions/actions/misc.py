@@ -355,28 +355,6 @@ def open_in_vscode(ctx) -> None:
     ctx.run_program(["code", str(ctx.pane.path)])
 
 
-def open_with_smoothcsv(ctx) -> None:
-    """Open item with SmoothCSV"""
-    smooth_csv_path = "C:/Program Files/SmoothCSV/smoothcsv-cli.exe"
-    if not os.path.exists(smooth_csv_path):
-        ctx.message("SmoothCSV not found...")
-        return
-
-    target = get_selected_or_focused(ctx)
-    for entry in target:
-        if entry.path.suffix in [".csv", ".txt"]:
-            ctx.run_program([smooth_csv_path, str(entry.path)])
-
-
-def edit_with_os(ctx) -> None:
-    """Edit the focused item with its OS default application."""
-    focused = ctx.pane.focused
-    if focused is None or focused.is_dir:
-        return
-
-    os.startfile(str(focused.path))
-
-
 def quick_copy(ctx) -> None:
     if not ctx.pane.selected():
         select_under_cursor(ctx)
